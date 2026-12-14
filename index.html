@@ -35,12 +35,19 @@ button.blink{animation:bl .8s steps(2) infinite}
 @keyframes bl{50%{filter:brightness(.5)}}
 #rot{display:none;flex:none;padding:3px;text-align:center;font-size:12px;background:#c8161d;color:#fff;direction:rtl}
 @media (orientation:portrait) and (max-width:700px){#rot{display:block}#lcd{font-size:11px}}
+#chords{flex:none;display:flex;gap:4px;padding:4px 6px;background:#1b1c1f;border-bottom:1px solid #000;touch-action:none}
+#chords[hidden]{display:none}
+#ch7{height:auto;min-width:46px;font-size:16px}
+#chGrid{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:29px;gap:3px}
+#chGrid button{height:auto;min-width:0;padding:0;font-size:12px}
+#chGrid button.mi{background:linear-gradient(#55617a,#343d4f)}
+#chGrid button.on{background:linear-gradient(#ff8a42,#c93b12);box-shadow:0 0 8px rgba(255,110,40,.8)}
+@media (max-width:520px){#chGrid{gap:2px}#chGrid button{font-size:10px;letter-spacing:-.4px;overflow:hidden}#ch7{min-width:34px}}
+@media (max-height:430px){#panel{padding:4px 5px;gap:4px}button{height:31px}#lcd{padding:2px 7px;font-size:12px;line-height:1.3}#chGrid{grid-auto-rows:27px}}
 #kb{flex:1 1 auto;position:relative;min-height:110px;overflow:hidden;background:#111;touch-action:none}
 .wk,.bk{position:absolute;top:0}
 .wk{bottom:0;border-left:1px solid #7a7a7a;border-radius:0 0 6px 6px;background:linear-gradient(#e6e6e6,#fff 10%,#f6f6f6 88%,#d9d9d9);box-shadow:inset 0 -6px 0 #cdcdcd}
 .bk{z-index:2;height:60%;border:1px solid #000;border-top:0;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#1c1c1c,#3b3b3b 45%,#0f0f0f);box-shadow:inset 0 -5px 0 #474747,0 3px 4px rgba(0,0,0,.6)}
-.wk.z{background:linear-gradient(#d3e3f7,#edf4fd 88%,#cadbf0)}
-.bk.z{background:linear-gradient(90deg,#17253a,#33496a 45%,#0f1828)}
 .wk.tg{background:linear-gradient(#bff2cf,#7fe0a0)}
 .bk.tg{background:linear-gradient(90deg,#1b7a3c,#2fbf61 45%,#166b33)}
 .wk.dn,.wk.dm{background:linear-gradient(#c9c9c9,#e4e4e4);box-shadow:inset 0 -2px 0 #b5b5b5}
@@ -82,6 +89,7 @@ button.blink{animation:bl .8s steps(2) infinite}
     <span class="cap">KEYS</span><button id="kDn">&minus;</button><button id="kUp">+</button>
   </div>
 </div>
+<div id="chords" hidden><button id="ch7">7</button><div id="chGrid"></div></div>
 <div id="rot">לחוויה הכי טובה – סובבו את הטלפון לרוחב</div>
 <div id="kb"></div>
 <div id="ov" hidden><div id="card"></div></div>
@@ -103,15 +111,15 @@ const GROUPS = ['PIANO', 'CHR PERC', 'ORGAN', 'GUITAR', 'BASS', 'STRINGS', 'ENSE
 const VARS = [4,3,2,2,7,5,3,2,2,1,2,1,2,1,4,1,1,2,2,2,2,3,1,2,2,6,2,2,4,1,3,2,3,3,2,2,2,3,8,4,3,1,2,1,3,1,1,2,10,3,3,2,1,2,1,1,1,2,2,2,4,6,3,2,1,1,2,1,1,1,2,1,1,1,2,2,3,3,2,2,2,2,4,2,2,2,1,4,10,2,2,2,2,2,2,2,3,2,5,2,3,1,3,2,2,2,2,4,1,1,3,1,1,1,1,3,3,2,2,5,3,3,7,5,5,10,6,5];
 const REL = [.12, .35, .03, .15, .06, .25, .3, .08, .07, .08, .06, .5, .5, .15, .25, .3];
 const CHO = [.15, .1, .25, .3, 0, .35, .3, .1, .1, .1, .2, .45, .4, .1, .1, .1];
-const DRUMS = 128, SPLIT = 60, WOFF = [0, 2, 4, 5, 7, 9, 11];
-const NN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const DRUMS = 128, WOFF = [0, 2, 4, 5, 7, 9, 11];
+const NM = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], NMm = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+const chName = c => (c.type[0] === 'm' ? NMm : NM)[c.root] + c.type;
 const SOL = ['דו', 'דו#', 'רה', 'רה#', 'מי', 'פה', 'פה#', 'סול', 'סול#', 'לה', 'לה#', 'סי'];
 const CDN = 'https://surikov.github.io/webaudiofontdata/sound/';
 const toneFile = (p, v) => String(p).padStart(3, '0') + (v || 0) + '_GeneralUserGS_sf2_file';
 const drumFile = n => '128' + n + '_0_FluidR3_GM_sf2_file';
 
-const CH = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], '6': [0, 4, 7, 9], m6: [0, 3, 7, 9],
-  dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10], aug: [0, 4, 8], sus4: [0, 5, 7], '7sus4': [0, 5, 7, 10], sus2: [0, 2, 7], add9: [0, 2, 4, 7] };
+const CH = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10] };
 
 // ---------- styles: drums X/x/o = hit strength; bass R/3/5/6/7/8 = chord degree; chords x/X; '-' holds the note ----------
 const S = (name, bpm, len, beat, prog, d, b, c, p, x) => Object.assign({ name, bpm, len, beat, prog, d, b, c, p }, x);
@@ -193,9 +201,9 @@ const SONGS = [
 const HELP = `<h2>איך מנגנים</h2><ul>
 <li>סובבו את הטלפון לרוחב. באנדרואיד – <b>FULL</b> למסך מלא.</li>
 <li><b>צלילים:</b> כפתורי הקבוצות (PIANO, ORGAN…) – לחיצה נוספת עוברת לצליל הבא בקבוצה. ◀ ▶ עוברים על כל 128 הצלילים, <b>VAR</b> מחליף גרסה של הצליל, <b>DRUMS</b> – תופים על הקלידים.</li>
-<li><b>ליווי אוטומטי:</b> לחצו <b>ACMP</b> ונגנו אקורד באזור הכחול (יד שמאל) – הקצב מתחיל לבד והליווי הולך אחרי האקורדים. מקש אחד = מז'ור.</li>
+<li><b>ליווי אוטומטי:</b> לחצו <b>ACMP</b> – מעל הקלידים מופיעה שורת אקורדים: למעלה מז'ור, למטה מינור (m). לחיצה על אקורד מתחילה את הקצב והליווי עובר לאקורד מיד. <b>7</b> ואז אקורד = ספטימה (E7, Am7). כל הקלידים נשארים למנגינה.</li>
 <li><b>START/STOP</b> הפעלה/עצירה, <b>INTRO</b> פתיחה, <b>FILL</b> מעבר תופים, <b>VAR A/B</b> גרסת קצב, <b>ENDING</b> סיום.</li>
-<li><b>OCT</b> הזזת אוקטבה, <b>KEYS</b> גודל הקלידים, <b>TEMPO</b> מהירות.</li>
+<li><b>OCT</b> הזזת אוקטבה, <b>KEYS −</b> קלידים צרים יותר = יותר תווים על המסך, <b>TEMPO</b> מהירות.</li>
 <li><b>GAME</b> – משחק: הקליד הבא נדלק בירוק, לוחצים עליו ומתקדמים בשיר.</li>
 <li>באייפון: אם אין צליל – כבו את מתג השקט. צריך אינטרנט כדי לטעון צלילים.</li>
 <li>לפתיחה מהירה: בתפריט הדפדפן – "הוספה למסך הבית".</li></ul>
@@ -214,7 +222,7 @@ st.si = int(st.si, 0, STYLES.length - 1, 0);
 st.kw = int(st.kw, 28, 90, 46);
 st.view = int(st.view, 12, 96, 48);
 const save = () => { try { localStorage.setItem('exr5kb', JSON.stringify(st)); } catch (e) {} };
-let style = STYLES[st.si], tempo = style.bpm, acmp = false, syncArmed = false, chord = null, game = null;
+let style = STYLES[st.si], tempo = style.bpm, acmp = false, chord = null, game = null;
 const lastIn = GROUPS.slice(0, 16).map((_, g) => g * 8);
 const R = { on: false, step: 0, next: 0, timer: 0, varB: false, pendVar: null, pendStyle: null, fillBar: -1, endBar: -1, crash: false };
 
@@ -380,7 +388,7 @@ function startVoice(pre, n, when, vel, bus, tc, dur) {
 // ---------- keyboard ----------
 const kb = $('kb');
 let keyEls = {}, geo = { ww: 1, bw: 1, whites: [], blacks: [] }, kbR = null, rzT = 0;
-const live = new Map(), downCount = new Map(), leftHeld = new Set(), ptr = new Map();
+const live = new Map(), downCount = new Map(), ptr = new Map();
 const mark = (n, c, on) => { const el = keyEls[n]; if (el) el.classList.toggle(c, on); };
 const defLab = n => n % 12 === 0 ? 'C' + (n / 12 - 1) : '';
 function setLab(n, text) {
@@ -390,7 +398,6 @@ function setLab(n, text) {
   if (!l) { l = document.createElement('span'); l.className = 'lab'; el.appendChild(l); }
   l.textContent = text;
 }
-function paintZone() { for (const n in keyEls) keyEls[n].classList.toggle('z', acmp && !game && +n < SPLIT); }
 function layout() {
   const W = kb.clientWidth; if (!W) return;
   const count = Math.max(7, Math.min(56, Math.round(W / st.kw))), ww = W / count;
@@ -414,7 +421,6 @@ function layout() {
   kbR = kb.getBoundingClientRect();
   downCount.forEach((_, n) => mark(n, 'dn', true));
   if (game && game.tn != null) { mark(game.tn, 'tg', true); setLab(game.tn, SOL[game.tn % 12]); }
-  paintZone();
 }
 function noteAt(cx, cy) {
   if (!kbR) return null;
@@ -430,7 +436,6 @@ function press(n) {
   if (c > 1) return;
   mark(n, 'dn', true);
   if (demoT.length) stopDemo();
-  if (acmp && !game && n < SPLIT) { leftHeld.add(n); chordSoon(); return; }
   if (game) gameHit(n);
   const now = ctx.currentTime;
   if (st.prog === DRUMS) { startVoice(kit[n], n, now, .9, buses.d, .05); return; }
@@ -446,7 +451,6 @@ function lift(n) {
   if (c > 0) { downCount.set(n, c); return; }
   downCount.delete(n);
   mark(n, 'dn', false);
-  leftHeld.delete(n);
   const v = live.get(n);
   if (v) { v.release(ctx.currentTime); live.delete(n); }
 }
@@ -475,40 +479,44 @@ const pointerEnd = e => {
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => kb.addEventListener(t, pointerEnd));
 kb.addEventListener('contextmenu', e => e.preventDefault());
 
-// ---------- chord recognition ----------
-function detectChord(notes) {
-  if (!notes.length) return null;
-  notes = notes.slice().sort((a, b) => a - b);
-  const bass = notes[0] % 12, pcs = [...new Set(notes.map(n => n % 12))];
-  if (pcs.length === 1) return { root: bass, type: '' };
-  if (pcs.length === 2) {
-    const iv = (pcs.find(p => p !== bass) - bass + 12) % 12, hi = (bass + iv) % 12;
-    if (iv === 3) return { root: bass, type: 'm' };
-    if (iv === 10) return { root: bass, type: '7' };
-    if (iv === 9) return { root: hi, type: 'm' };
-    if (iv === 8 || iv === 5) return { root: hi, type: '' };
-    return { root: bass, type: '' };
-  }
-  let best = null, bs = -1e9;
-  for (const r of pcs) for (const [type, iv] of Object.entries(CH)) {
-    const set = iv.map(i => (r + i) % 12), hit = set.filter(p => pcs.includes(p)).length;
-    const sc = hit * 2 - (set.length - hit) * 1.6 - (pcs.length - hit) * 2.2 + (r === bass ? .6 : 0) - iv.length * .05;
-    if (sc > bs) { bs = sc; best = { root: r, type }; }
-  }
-  return best;
+// ---------- chord bar (ACMP): top row major, bottom row minor, 7 adds a seventh ----------
+let seven = false, sevenHeld = false, sevenUsed = false;
+function setChord(c) {
+  const changed = !chord || c.root !== chord.root || c.type !== chord.type;
+  chord = c;
+  if (!R.on) startRhythm(false);
+  else if (changed) rechord();
+  ui();
 }
-let chordT = 0;
-function chordSoon() {
-  clearTimeout(chordT);
-  chordT = setTimeout(() => {
-    const c = detectChord([...leftHeld]);
-    if (!c) return;
-    const changed = !chord || c.root !== chord.root || c.type !== chord.type;
-    chord = c;
-    if (syncArmed && !R.on) startRhythm(false);
-    else if (changed && R.on) rechord();
-    ui();
-  }, 30);
+for (const minor of [false, true]) for (let r = 0; r < 12; r++) {
+  const b = document.createElement('button');
+  b.textContent = (minor ? NMm : NM)[r] + (minor ? 'm' : '');
+  b.dataset.r = r;
+  if (minor) b.className = 'mi';
+  $('chGrid').appendChild(b);
+}
+$('chGrid').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.preventDefault();
+  setChord({ root: +b.dataset.r, type: (b.classList.contains('mi') ? 'm' : '') + (seven ? '7' : '') });
+  if (sevenHeld) sevenUsed = true; else seven = false;
+  ui();
+});
+$('ch7').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (seven && !sevenHeld) seven = false;
+  else { seven = sevenHeld = true; sevenUsed = false; }
+  ui();
+});
+const sevenUp = () => { if (!sevenHeld) return; sevenHeld = false; if (sevenUsed) seven = false; ui(); };
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('ch7').addEventListener(t, sevenUp));
+function setAcmp(v) {
+  acmp = v;
+  $('chords').hidden = !v;
+  if (v) { loadDrums(); preloadStyle(); }
+  else { const now = ctx.currentTime; accEv.forEach(ev => ev.v.forEach(x => x.kill(now))); accEv = []; seven = false; }
+  layout(); ui();
 }
 
 // ---------- arranger ----------
@@ -519,13 +527,13 @@ function beatLed(b) { [...$('beats').children].forEach((el, i) => el.classList.t
 function startRhythm(intro) {
   if (R.on) return;
   unlock(); loadDrums(); preloadStyle();
+  if (acmp && !chord) chord = { root: 0, type: '' };
   Object.assign(R, { on: true, step: 0, next: ctx.currentTime + .08, fillBar: intro ? 0 : -1, endBar: -1, crash: false, pendVar: null, pendStyle: null });
-  syncArmed = false;
   R.timer = setInterval(tick, 25);
   tick(); ui();
 }
 function stopRhythm() {
-  R.on = false; syncArmed = false;
+  R.on = false;
   clearInterval(R.timer);
   if (R.pendStyle != null) { style = STYLES[R.pendStyle]; tempo = style.bpm; R.pendStyle = null; }
   const now = ctx.currentTime;
@@ -654,15 +662,16 @@ function ui() {
   $('sName').textContent = sh.name;
   $('sVar').textContent = R.varB ? 'B' : 'A';
   $('sTempo').textContent = tempo;
-  $('sChord').textContent = acmp ? (chord ? NN[chord.root] + chord.type : '--') : '';
+  $('sChord').textContent = acmp ? (chord ? chName(chord) : '--') : '';
   $('acmpBtn').classList.toggle('on', acmp);
-  $('acmpBtn').classList.toggle('blink', syncArmed && !R.on);
+  $('acmpBtn').classList.toggle('blink', acmp && !R.on);
+  $('ch7').classList.toggle('on', seven);
+  [...$('chGrid').children].forEach(b => b.classList.toggle('on', !!chord && +b.dataset.r === chord.root && b.classList.contains('mi') === (chord.type[0] === 'm')));
   $('startBtn').classList.toggle('go', R.on);
   $('varBtn').classList.toggle('on', R.varB);
   $('gameBtn').classList.toggle('on', !!game);
   const nb = style.len / style.beat;
   if ($('beats').children.length !== nb) $('beats').innerHTML = '<i></i>'.repeat(nb);
-  paintZone();
 }
 
 // ---------- game ----------
@@ -692,7 +701,7 @@ function gameLcd() {
 }
 function startGame(k) {
   closeOv(); stopDemo(); endGame();
-  acmp = false; syncArmed = false;
+  if (acmp) setAcmp(false);
   if (st.prog === DRUMS) setTone(0);
   game = { k, s: parseSong(SONGS[k][1]), i: 0, bad: 0, tn: null };
   fitView(game.s.map(x => x.n));
@@ -756,11 +765,8 @@ const shownStyle = () => R.pendStyle != null ? R.pendStyle : STYLES.indexOf(styl
 on('sDn', () => setStyle(shownStyle() - 1));
 on('sUp', () => setStyle(shownStyle() + 1));
 on('acmpBtn', () => {
-  acmp = !acmp;
-  syncArmed = acmp && !R.on;
-  if (acmp) { if (game) endGame(); loadDrums(); preloadStyle(); }
-  else { const now = ctx.currentTime; accEv.forEach(ev => ev.v.forEach(v => v.kill(now))); accEv = []; leftHeld.clear(); }
-  ui();
+  if (!acmp && game) endGame();
+  setAcmp(!acmp);
 });
 on('startBtn', () => { if (R.on) stopRhythm(); else startRhythm(false); });
 on('introBtn', () => { if (R.on) R.fillBar = barFor(); else startRhythm(true); });
