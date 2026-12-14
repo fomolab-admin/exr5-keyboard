@@ -17,6 +17,17 @@ body{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:co
 .row{display:flex;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
 #toneRow{padding-right:36px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+#panel.mini{flex-direction:row;align-items:center;gap:4px;padding:3px 5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#panel.mini::-webkit-scrollbar{display:none}
+#panel.mini>.row{display:contents}
+#panel.mini #toneRow,#panel.mini .nm,#panel.mini .cap,#panel.mini #lcd small{display:none}
+#panel.mini #lcd{flex:1 1 200px;min-width:110px;padding:1px 6px;font-size:11px;line-height:1.22}
+#panel.mini #l2{display:flex;gap:5px}
+#panel.mini #l2[hidden]{display:none}
+#panel.mini #sChord{order:-1}
+#panel.mini #lcd{order:-2}
+#panel.mini #panBtn{order:-1}
+#panel.mini button{min-width:34px;padding:0 6px;font-size:10.5px}
 .cap{flex:none;margin:0 1px 0 6px;font-size:9px;font-weight:700;letter-spacing:.5px;color:#9a9da3}
 .cap:first-child{margin-left:0}
 #lcd{flex:1 1 auto;min-width:150px;padding:3px 8px;border:2px solid #0b0b0b;border-radius:4px;background:linear-gradient(#a7c89a,#c3ddb4);color:#13210f;font:700 13px/1.4 ui-monospace,Menlo,Consolas,"Courier New",monospace;white-space:nowrap;overflow:hidden;box-shadow:inset 0 0 9px rgba(0,0,0,.35)}
@@ -44,7 +55,8 @@ button.blink{animation:bl .8s steps(2) infinite}
 #chGrid button.on{background:linear-gradient(#ff8a42,#c93b12);box-shadow:0 0 8px rgba(255,110,40,.8)}
 @media (max-width:520px){#chGrid{gap:2px}#chGrid button{font-size:10px;letter-spacing:-.4px;overflow:hidden}#ch7{min-width:34px}}
 @media (max-height:430px){#panel{padding:4px 5px;gap:4px}button{height:31px}#lcd{padding:2px 7px;font-size:12px;line-height:1.3}#chGrid{grid-auto-rows:27px}}
-#kb{flex:1 1 auto;position:relative;min-height:110px;overflow:hidden;background:#111;touch-action:none}
+@media (max-height:330px){button{height:29px}#chGrid{grid-auto-rows:25px}}
+#kb{flex:1 1 auto;position:relative;min-height:80px;overflow:hidden;background:#111;touch-action:none}
 .wk,.bk{position:absolute;top:0}
 .wk{bottom:0;border-left:1px solid #7a7a7a;border-radius:0 0 6px 6px;background:linear-gradient(#e6e6e6,#fff 10%,#f6f6f6 88%,#d9d9d9);box-shadow:inset 0 -6px 0 #cdcdcd}
 .bk{z-index:2;height:60%;border:1px solid #000;border-top:0;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#1c1c1c,#3b3b3b 45%,#0f0f0f);box-shadow:inset 0 -5px 0 #474747,0 3px 4px rgba(0,0,0,.6)}
@@ -77,16 +89,16 @@ button.blink{animation:bl .8s steps(2) infinite}
       <div id="gl" hidden></div>
     </div>
     <button id="ocDn">OCT &minus;</button><button id="ocUp">OCT +</button>
-    <button id="gameBtn">GAME</button><button id="fsBtn">FULL</button><button id="helpBtn">?</button>
+    <button id="gameBtn" class="nm">GAME</button><button id="fsBtn" class="nm">FULL</button><button id="helpBtn" class="nm">?</button><button id="panBtn">&#9650;</button>
   </div>
   <div class="row" id="toneRow">
     <span class="cap">TONE</span><button id="tDn">&#9664;</button><button id="tUp">&#9654;</button><button id="tVar">VAR</button>
   </div>
   <div class="row">
-    <span class="cap">STYLE</span><button id="sDn">&#9664;</button><button id="sUp">&#9654;</button>
+    <span class="cap">STYLE</span><button id="sDn" class="nm">&#9664;</button><button id="sUp" class="nm">&#9654;</button>
     <button id="acmpBtn">ACMP</button><button id="introBtn">INTRO</button><button id="startBtn">START/STOP</button><button id="fillBtn">FILL</button><button id="varBtn">VAR A/B</button><button id="endBtn">ENDING</button>
-    <span class="cap">TEMPO</span><button id="tmDn">&minus;</button><button id="tmUp">+</button>
-    <span class="cap">KEYS</span><button id="kDn">&minus;</button><button id="kUp">+</button>
+    <span class="cap">TEMPO</span><button id="tmDn" class="nm">&minus;</button><button id="tmUp" class="nm">+</button>
+    <span class="cap">KEYS</span><button id="kDn" class="nm">&minus;</button><button id="kUp" class="nm">+</button>
   </div>
 </div>
 <div id="chords" hidden><button id="ch7">7</button><div id="chGrid"></div></div>
@@ -201,7 +213,7 @@ const SONGS = [
 const HELP = `<h2>איך מנגנים</h2><ul>
 <li>סובבו את הטלפון לרוחב. באנדרואיד – <b>FULL</b> למסך מלא.</li>
 <li><b>צלילים:</b> כפתורי הקבוצות (PIANO, ORGAN…) – לחיצה נוספת עוברת לצליל הבא בקבוצה. ◀ ▶ עוברים על כל 128 הצלילים, <b>VAR</b> מחליף גרסה של הצליל, <b>DRUMS</b> – תופים על הקלידים.</li>
-<li><b>ליווי אוטומטי:</b> לחצו <b>ACMP</b> – מעל הקלידים מופיעה שורת אקורדים: למעלה מז'ור, למטה מינור (m). לחיצה על אקורד מתחילה את הקצב והליווי עובר לאקורד מיד. <b>7</b> ואז אקורד = ספטימה (E7, Am7). כל הקלידים נשארים למנגינה.</li>
+<li><b>ליווי אוטומטי:</b> לחצו <b>ACMP</b> – מעל הקלידים מופיעה שורת אקורדים: למעלה מז'ור, למטה מינור (m). לחיצה על אקורד מתחילה את הקצב והליווי עובר לאקורד מיד. <b>7</b> ואז אקורד = ספטימה (E7, Am7). כל הקלידים נשארים למנגינה. בטלפון הפאנל מתקפל לשורה אחת כדי שהאקורדים והמקלדת ייכנסו במלואם: <b>MENU</b> פותח את כל הכפתורים (צלילים, סגנונות), <b>▲</b> מקפל שוב.</li>
 <li><b>START/STOP</b> הפעלה/עצירה, <b>INTRO</b> פתיחה, <b>FILL</b> מעבר תופים, <b>VAR A/B</b> גרסת קצב, <b>ENDING</b> סיום.</li>
 <li><b>OCT</b> הזזת אוקטבה, <b>KEYS −</b> קלידים צרים יותר = יותר תווים על המסך, <b>TEMPO</b> מהירות.</li>
 <li><b>GAME</b> – משחק: הקליד הבא נדלק בירוק, לוחצים עליו ומתקדמים בשיר.</li>
@@ -511,9 +523,13 @@ $('ch7').addEventListener('pointerdown', e => {
 });
 const sevenUp = () => { if (!sevenHeld) return; sevenHeld = false; if (sevenUsed) seven = false; ui(); };
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('ch7').addEventListener(t, sevenUp));
+let mini = false;
+const shortScreen = () => innerHeight < 500;
+function applyMini(v) { mini = v; $('panel').classList.toggle('mini', v); $('panBtn').textContent = v ? 'MENU' : '▲'; }
 function setAcmp(v) {
   acmp = v;
   $('chords').hidden = !v;
+  applyMini(v && shortScreen());
   if (v) { loadDrums(); preloadStyle(); }
   else { const now = ctx.currentTime; accEv.forEach(ev => ev.v.forEach(x => x.kill(now))); accEv = []; seven = false; }
   layout(); ui();
@@ -780,6 +796,7 @@ on('ocUp', () => { st.view = Math.min(st.view + 12, 96); layout(); save(); });
 on('kDn', () => { st.kw = Math.max(28, st.kw - 6); layout(); save(); });
 on('kUp', () => { st.kw = Math.min(90, st.kw + 6); layout(); save(); });
 on('gameBtn', () => { if (game) endGame(); else showSongs(); });
+on('panBtn', () => { applyMini(!mini); layout(); });
 on('helpBtn', () => card(HELP));
 const de = document.documentElement;
 if (!de.requestFullscreen && !de.webkitRequestFullscreen) $('fsBtn').hidden = true;
@@ -798,7 +815,11 @@ $('card').addEventListener('click', e => {
 });
 $('ov').addEventListener('click', e => { if (e.target === $('ov')) closeOv(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); stopDemo(); if (R.on) stopRhythm(); } });
-window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(layout, 100); });
+let lastW = innerWidth;
+window.addEventListener('resize', () => {
+  clearTimeout(rzT);
+  rzT = setTimeout(() => { if (acmp && innerWidth !== lastW) applyMini(shortScreen()); lastW = innerWidth; layout(); }, 100);
+});
 
 // ---------- boot ----------
 initAudio();
