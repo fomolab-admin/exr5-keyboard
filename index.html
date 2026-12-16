@@ -77,6 +77,12 @@ button.blink{animation:bl .8s steps(2) infinite}
 #card .song b{flex:1}
 #card button{height:36px;margin:2px}
 #card .cred{font-size:11px;color:#999}
+#card .msec{margin:4px 0 8px}
+#card .msec b{display:block;margin-bottom:3px;color:#ffb37a}
+#card .sbtns{display:flex;flex-wrap:wrap;gap:4px}
+#card .sbtns button{margin:0;direction:ltr;unicode-bidi:isolate}
+#card .sbtns.tabs{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #333}
+#card .tabs button{min-width:52px;font-size:14px}
 .stars{text-align:center;font-size:34px;letter-spacing:4px;color:#ffc83d}
 </style>
 </head>
@@ -95,8 +101,8 @@ button.blink{animation:bl .8s steps(2) infinite}
     <span class="cap">TONE</span><button id="tDn">&#9664;</button><button id="tUp">&#9654;</button><button id="tVar">VAR</button>
   </div>
   <div class="row">
-    <span class="cap">STYLE</span><button id="sDn" class="nm">&#9664;</button><button id="sUp" class="nm">&#9654;</button>
-    <button id="acmpBtn">ACMP</button><button id="introBtn">INTRO</button><button id="startBtn">START/STOP</button><button id="fillBtn">FILL</button><button id="varBtn">VAR A/B</button><button id="endBtn">ENDING</button>
+    <span class="cap">STYLE</span><button id="sDn" class="nm">&#9664;</button><button id="sUp" class="nm">&#9654;</button><button id="rhyBtn"><span class="nm">RHYTHM </span><span id="rhyM">4/4</span> &#9660;</button>
+    <button id="acmpBtn">ACMP</button><button id="introBtn">INTRO</button><button id="startBtn">START/STOP</button><button id="fillBtn">FILL</button><button id="varBtn">VAR<span class="nm"> A/B</span></button><button id="endBtn">ENDING</button>
     <span class="cap">TEMPO</span><button id="tmDn" class="nm">&minus;</button><button id="tmUp" class="nm">+</button>
     <span class="cap">KEYS</span><button id="kDn" class="nm">&minus;</button><button id="kUp" class="nm">+</button>
   </div>
@@ -134,7 +140,7 @@ const drumFile = n => '128' + n + '_0_FluidR3_GM_sf2_file';
 const CH = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10] };
 
 // ---------- styles: drums X/x/o = hit strength; bass R/3/5/6/7/8 = chord degree; chords x/X; '-' holds the note ----------
-const S = (name, bpm, len, beat, prog, d, b, c, p, x) => Object.assign({ name, bpm, len, beat, prog, d, b, c, p }, x);
+const S = (name, bpm, len, beat, prog, d, b, c, p, x) => Object.assign({ name, m: '4/4', bpm, len, beat, prog, d, b, c, p }, x);
 const STYLES = [
   S('8 Beat', 100, 16, 4, { b: 33, c: 4, p: 48 },
     { 36: 'X.......X.x.....', 38: '....X.......X...', 42: 'x.o.x.o.x.o.x.o.' },
@@ -163,9 +169,6 @@ const STYLES = [
   S('Shuffle', 96, 12, 3, { b: 33, c: 17 },
     { 36: 'X.....x.....', 38: '...X.....X..', 42: 'x.xx.xx.xx.x' },
     'R.R3.35.56.6', '...x-....x-.', null),
-  S('Waltz', 150, 12, 4, { b: 32, c: 0 },
-    { 36: 'X...........', 42: '....x...x...' },
-    'R---........5---........', '....x-..x-..', null),
   S('Reggae', 78, 16, 4, { b: 33, c: 27 },
     { 36: '........X.......', 37: '........X.......', 42: 'x.x.x.x.x.x.x.x.' },
     'R-.R..5.R-....5.', '..x...x...x...x.', null),
@@ -181,24 +184,71 @@ const STYLES = [
   S('Baladi', 96, 16, 4, { b: 33, c: 21 },
     { 36: 'X.X.....X.......', 64: 'X.X.....X.......', 60: '......X.....X...', 61: '...o.o.o...o.o.o', 54: 'x.o.x.o.x.o.x.o.' },
     'R-R-....R-......', '......x-....x-..', null, { fill: 'darb' }),
+  S('Waltz', 150, 12, 4, { b: 32, c: 0 },
+    { 36: 'X...........', 42: '....x...x...' },
+    'R---........5---........', '....x-..x-..', null, { m: '3/4' }),
+  S('Slow Waltz', 84, 12, 4, { b: 32, c: 0, p: 49 },
+    { 36: 'X...........', 37: '....o...o...', 42: 'o.o.o.o.o.o.' },
+    'R-----------5-----------', 'X.x.x.x.x.x.', 'x-----------', { m: '3/4', arp: 1 }),
+  S('Jazz Waltz', 132, 9, 3, { b: 32, c: 26 },
+    { 51: 'X..x.xx..', 44: '......x..', 36: 'o........' },
+    'R--3--5--8--5--3--', '...x..x..', null, { m: '3/4', vB: { 38: '..o.....o' } }),
+  S('Country Waltz', 110, 12, 4, { b: 32, c: 25 },
+    { 36: 'X...........', 38: '....x...x...', 42: 'x.x.x.x.x.x.' },
+    'R---........5---........', '....x-..x-..', null, { m: '3/4', strum: .012 }),
+  S('Viennese Waltz', 176, 12, 4, { b: 32, c: 45, p: 48 },
+    { 36: 'X...........', 42: '....o...o...' },
+    'R---........5---........', '....x-..x-..', 'x-----------', { m: '3/4' }),
+  S('6/8 Ballad', 56, 12, 6, { b: 33, c: 0, p: 49 },
+    { 36: 'X.........x.', 38: '......X.....', 42: 'x.x.x.x.x.x.' },
+    'R-----5-----', 'X.x.x.x.x.x.', 'x-----------', { m: '6/8', arp: 1 }),
+  S('Tarantella', 120, 12, 6, { b: 32, c: 21 },
+    { 36: 'X.....X.....', 38: '..o.o...o.o.', 54: 'x.x.x.x.x.x.' },
+    'R-....5-....', '..x.x...x.x.', null, { m: '6/8' }),
+  S('Slow Rock', 66, 12, 3, { b: 33, c: 0 },
+    { 36: 'X.....X....x', 38: '...X.....X..', 42: 'xooxooxooxoo' },
+    'R-----5-----', 'XxxXxxXxxXxx', null, { m: '12/8' }),
   S('Hora', 130, 8, 4, { b: 32, c: 21 },
     { 36: 'X.......', 38: '....x...', 54: 'x.x.x.x.' },
-    'R---5---', '..x-..x-', null),
+    'R---5---', '..x-..x-', null, { m: '2/4' }),
+  S('Polka', 120, 8, 4, { b: 32, c: 21 },
+    { 36: 'X...X...', 38: '..x...x.', 42: '..x...x.' },
+    'R...5...', '..x-..x-', null, { m: '2/4' }),
+  S('March', 116, 8, 4, { b: 58, c: 60 },
+    { 36: 'X...X...', 38: '..xo..xx' },
+    'R...5...', '..x-..x-', null, { m: '2/4', vB: { 38: 'xoxoxoxx' } }),
+  S('Malfuf', 110, 8, 4, { b: 33, c: 48 },
+    { 36: 'X.......', 64: 'X.......', 60: '...X..X.', 61: '.o...o..', 54: 'x.o.x.o.' },
+    'R-.R-.5-', '...x-.x-', null, { m: '2/4', fill: 'darb' }),
+  S('Kalamatiano', 110, 14, 4, { b: 32, c: 25 },
+    { 36: 'X.............', 38: '......X...X...', 42: 'x.x.x.x.x.x.x.' },
+    'R-----5---R---', '....x-..x-..x-', null, { m: '7/8', groups: [0, 6, 10], strum: .01 }),
+  S('Karsilama', 120, 18, 4, { b: 33, c: 21 },
+    { 36: 'X.......X.........', 64: 'X.......X.........', 60: '....X.......X.X...', 54: 'x.x.x.x.x.x.x.x.x.' },
+    'R---....5---......', '....x-......x-x-..', null, { m: '9/8', groups: [0, 4, 8, 12], fill: 'darb' }),
 ];
+const METERS = [['4/4', 'רוב השירים'], ['3/4', 'ואלס'], ['6/8', 'בלדה, טרנטלה'], ['12/8', 'סלואו רוק'], ['2/4', 'הורה, פולקה, מרש'], ['7/8', 'יווני'], ['9/8', 'קרשילמה']];
 const FILLS = {
   16: { 36: '........X...X...', 38: '........X.xx....', 48: '............Xx..', 45: '..............XX' },
   12: { 36: '......X.....', 38: '......XxX...', 47: '.........Xx.', 43: '...........X' },
   8: { 36: '....X...', 38: '....Xx..', 47: '......X.', 43: '.......X' },
+  9: { 36: '.....X...', 38: '.....xx..', 47: '.......X.', 43: '........X' },
+  14: { 36: '.......X......', 38: '.......X.xx...', 47: '...........Xx.', 43: '.............X' },
 };
-const DARB = { 36: '........X.......', 64: '........X...X...', 60: '.........x.xXxXx', 61: '..........x.x...', 54: '........xxxxxxxx' };
+const DARB = {
+  16: { 36: '........X.......', 64: '........X...X...', 60: '.........x.xXxXx', 61: '..........x.x...', 54: '........xxxxxxxx' },
+  8: { 36: '....X...', 64: '....X...', 60: '.....xXx', 54: '....xxxx' },
+  18: { 64: '.........X........', 60: '.........x.xXxXxXx', 54: '.........xxxxxxxxx' },
+};
 const VEL = { X: 1, x: .75, o: .42 };
+const alt = (len, a, b) => Array.from({ length: len }, (_, i) => i % 2 ? b : a).join('');
 STYLES.forEach(s => {
   const B = Object.assign({}, s.d);
   if (B[42]) { B[51] = B[42]; delete B[42]; }
-  else if (B[54]) B[54] = 'xo'.repeat(s.len / 2);
-  else if (!s.vB) B[54] = 'x.'.repeat(s.len / 2);
+  else if (B[54]) B[54] = alt(s.len, 'x', 'o');
+  else if (!s.vB) B[54] = alt(s.len, 'x', '.');
   s.B = Object.assign(B, s.vB);
-  s.F = s.fill === 'darb' ? DARB : FILLS[s.len];
+  s.F = (s.fill === 'darb' ? DARB : FILLS)[s.len] || s.d;
 });
 
 const SONGS = [
@@ -215,6 +265,7 @@ const HELP = `<h2>איך מנגנים</h2><ul>
 <li><b>צלילים:</b> כפתורי הקבוצות (PIANO, ORGAN…) – לחיצה נוספת עוברת לצליל הבא בקבוצה. ◀ ▶ עוברים על כל 128 הצלילים, <b>VAR</b> מחליף גרסה של הצליל, <b>DRUMS</b> – תופים על הקלידים.</li>
 <li><b>ליווי אוטומטי:</b> לחצו <b>ACMP</b> – מעל הקלידים מופיעה שורת אקורדים: למעלה מז'ור, למטה מינור (m). לחיצה על אקורד מתחילה את הקצב והליווי עובר לאקורד מיד. <b>7</b> ואז אקורד = ספטימה (E7, Am7). כל הקלידים נשארים למנגינה. בטלפון הפאנל מתקפל לשורה אחת כדי שהאקורדים והמקלדת ייכנסו במלואם: <b>MENU</b> פותח את כל הכפתורים (צלילים, סגנונות), <b>▲</b> מקפל שוב.</li>
 <li><b>START/STOP</b> הפעלה/עצירה, <b>INTRO</b> פתיחה, <b>FILL</b> מעבר תופים, <b>VAR A/B</b> גרסת קצב, <b>ENDING</b> סיום.</li>
+<li><b>RHYTHM</b> – בחירת מקצב לפי משקל: 4/4, 3/4 (ואלס), 6/8, 12/8, 2/4 (הורה, פולקה, מרש), 7/8 ו־9/8.</li>
 <li><b>OCT</b> הזזת אוקטבה, <b>KEYS −</b> קלידים צרים יותר = יותר תווים על המסך, <b>TEMPO</b> מהירות.</li>
 <li><b>GAME</b> – משחק: הקליד הבא נדלק בירוק, לוחצים עליו ומתקדמים בשיר.</li>
 <li>באייפון: אם אין צליל – כבו את מתג השקט. צריך אינטרנט כדי לטעון צלילים.</li>
@@ -225,16 +276,17 @@ const HELP = `<h2>איך מנגנים</h2><ul>
 <p><button data-close="1">סגירה</button></p>`;
 
 // ---------- state ----------
-const st = { prog: 0, vari: 0, si: 0, kw: 46, view: 48 };
+const st = { prog: 0, vari: 0, sname: '', kw: 46, view: 48 };
 try { Object.assign(st, JSON.parse(localStorage.getItem('exr5kb')) || {}); } catch (e) {}
 const int = (v, lo, hi, def) => Number.isInteger(v) && v >= lo && v <= hi ? v : def;
 st.prog = int(st.prog, 0, DRUMS, 0);
 st.vari = int(st.vari, 0, 9, 0);
-st.si = int(st.si, 0, STYLES.length - 1, 0);
+if (typeof st.sname !== 'string') st.sname = '';
+delete st.si;
 st.kw = int(st.kw, 28, 90, 46);
 st.view = int(st.view, 12, 96, 48);
 const save = () => { try { localStorage.setItem('exr5kb', JSON.stringify(st)); } catch (e) {} };
-let style = STYLES[st.si], tempo = style.bpm, acmp = false, chord = null, game = null;
+let style = STYLES.find(s => s.name === st.sname) || STYLES[0], tempo = style.bpm, acmp = false, chord = null, game = null;
 const lastIn = GROUPS.slice(0, 16).map((_, g) => g * 8);
 const R = { on: false, step: 0, next: 0, timer: 0, varB: false, pendVar: null, pendStyle: null, fillBar: -1, endBar: -1, crash: false };
 
@@ -588,13 +640,20 @@ function doStep(s, t) {
   if (inFill && bs === L - 1 && bar === R.fillBar) R.crash = true;
   const pat = inFill ? style.F : R.varB ? style.B : style.d;
   for (const k in pat) { const c = pat[k][s % pat[k].length]; if (c !== '.') drum(+k, t, VEL[c]); }
-  if (bs % style.beat === 0) { const b = bs / style.beat; setTimeout(() => beatLed(b), Math.max(0, (t - ctx.currentTime) * 1000)); }
+  const led = style.groups ? style.groups.indexOf(bs) : bs % style.beat === 0 ? bs / style.beat : -1;
+  if (led >= 0) setTimeout(() => beatLed(led), Math.max(0, (t - ctx.currentTime) * 1000));
   if (!acmp || !chord) return;
   for (const part of ['b', 'c', 'p']) {
     const ps = style[part];
     if (!ps || style.prog[part] == null) continue;
     const i = s % ps.length, c = ps[i];
     if (c === '.' || c === '-') continue;
+    if (part === 'c' && style.arp) {
+      let k = 0;
+      for (let j = 0; j < i; j++) if (ps[j] !== '.' && ps[j] !== '-') k++;
+      queueAcc({ part, c, t, d: (L - bs) * sd() * .98, k });
+      continue;
+    }
     let n = 1;
     while (n < ps.length && ps[(i + n) % ps.length] === '-') n++;
     queueAcc({ part, c, t, d: n * sd() * .94 });
@@ -619,6 +678,12 @@ function playAcc(ev, t, d) {
   if (!pre || !chord) return [];
   const bus = buses[ev.part];
   if (ev.part === 'b') { const v = startVoice(pre, bassNote(ev.c), t, .95, bus, .06, d); return v ? [v] : []; }
+  if (ev.part === 'c' && style.arp) {
+    const r = 48 + ((chord.root - 48) % 12 + 12) % 12, v = CH[chord.type].map(i => r + i).concat(r + 12);
+    const seq = v.map((_, j) => j).concat(v.slice(1, -1).map((_, j) => v.length - 2 - j));
+    const x = startVoice(pre, v[seq[ev.k % seq.length]], t, ev.c === 'X' ? .58 : .48, bus, .3, d);
+    return x ? [x] : [];
+  }
   const pad = ev.part === 'p', notes = voicing(pad ? 53 : (style.cLo || 55), !pad && style.power);
   const vel = pad ? .32 : ev.c === 'X' ? .62 : .5;
   return notes.map((n, i) => startVoice(pre, n, t + (pad ? 0 : i * (style.strum || 0)), vel, bus, pad ? .45 : .09, d)).filter(Boolean);
@@ -633,6 +698,7 @@ function rechord() {
   accEv = accEv.filter(ev => ev.t + ev.d > now + .03);
   for (const ev of accEv) {
     ev.v.forEach(v => v.kill(now));
+    if (ev.t <= now && ev.part === 'c' && style.arp) { ev.v = []; continue; }
     ev.v = ev.t > now ? playAcc(ev, ev.t, ev.d) : playAcc(ev, now + .005, ev.t + ev.d - now);
   }
 }
@@ -662,7 +728,7 @@ function setTone(p, v) {
 }
 function setStyle(i) {
   i = (i + STYLES.length) % STYLES.length;
-  st.si = i; save();
+  st.sname = STYLES[i].name; save();
   if (R.on) R.pendStyle = i;
   else { style = STYLES[i]; tempo = style.bpm; }
   preloadStyle(STYLES[i]);
@@ -676,6 +742,7 @@ function ui() {
   $('tVar').disabled = p === DRUMS || VARS[p] < 2;
   $('sNum').textContent = String(STYLES.indexOf(sh) + 1).padStart(2, '0');
   $('sName').textContent = sh.name;
+  $('rhyM').textContent = sh.m;
   $('sVar').textContent = R.varB ? 'B' : 'A';
   $('sTempo').textContent = tempo;
   $('sChord').textContent = acmp ? (chord ? chName(chord) : '--') : '';
@@ -686,7 +753,7 @@ function ui() {
   $('startBtn').classList.toggle('go', R.on);
   $('varBtn').classList.toggle('on', R.varB);
   $('gameBtn').classList.toggle('on', !!game);
-  const nb = style.len / style.beat;
+  const nb = style.groups ? style.groups.length : style.len / style.beat;
   if ($('beats').children.length !== nb) $('beats').innerHTML = '<i></i>'.repeat(nb);
 }
 
@@ -703,6 +770,15 @@ function showSongs() {
     '<p><button data-close="1">סגירה</button></p>');
 }
 function fitView(ns) { st.view = Math.floor(Math.min(...ns) / 12) * 12; layout(); }
+function showRhythms(m) {
+  const cur = R.pendStyle != null ? R.pendStyle : STYLES.indexOf(style);
+  m = m || STYLES[cur].m;
+  card('<h2>בחירת מקצב</h2><div class="sbtns tabs">' +
+    METERS.map(([x]) => `<button data-meter="${x}"${x === m ? ' class="on"' : ''}>${x}</button>`).join('') +
+    `</div><div class="msec"><b>${m} – ${METERS.find(x => x[0] === m)[1]}</b><div class="sbtns">` +
+    STYLES.map((s, i) => s.m !== m ? '' : `<button data-style="${i}"${i === cur ? ' class="on"' : ''}>${s.name}</button>`).join('') +
+    '</div></div><p><button data-close="1">סגירה</button></p>');
+}
 function target() {
   const g = game;
   if (g.tn != null) { mark(g.tn, 'tg', false); setLab(g.tn, defLab(g.tn)); }
@@ -780,6 +856,7 @@ on('tVar', () => setTone(st.prog, (st.vari + 1) % VARS[st.prog]));
 const shownStyle = () => R.pendStyle != null ? R.pendStyle : STYLES.indexOf(style);
 on('sDn', () => setStyle(shownStyle() - 1));
 on('sUp', () => setStyle(shownStyle() + 1));
+on('rhyBtn', () => showRhythms());
 on('acmpBtn', () => {
   if (!acmp && game) endGame();
   setAcmp(!acmp);
@@ -811,6 +888,8 @@ $('card').addEventListener('click', e => {
   if (d.play) startGame(+d.play);
   else if (d.demo) demoSong(+d.demo);
   else if (d.songs) showSongs();
+  else if (d.meter) showRhythms(d.meter);
+  else if (d.style) { setStyle(+d.style); closeOv(); }
   else if (d.close) closeOv();
 });
 $('ov').addEventListener('click', e => { if (e.target === $('ov')) closeOv(); });
